@@ -1009,15 +1009,18 @@ EMBED_RANKS["S"]="data:image/png;base64,UklGRtwDAABXRUJQVlA4WAoAAAAQAAAAHQAAHQAA
 EMBED_RANKS["E"]="data:image/png;base64,UklGRugBAABXRUJQVlA4TNsBAAAvHUAHEJVAjq1teXJ/yTa4rhh2rjW4ewkOHcCWAuLB3Wky9r0/FbwzeXGYYdi2bdgYvc4OxEaSFMnxOGZm5vseOD3cMAAQJrVdN928B/SGnuLePtAvcIcPmN1lgs3hADaHMHDbSFGyzHvwCVUIQh9u4AM+353CN7zBCuS0KIyBVDj3iBWAJNyK8eDRLgClb/M1rP47O//Zxn/icr0ne73oyIAZrKoqVOHfgjQc9uXhfq5WuLxc8XI/I5kwg50CUPmyQMN+H06XZPfHZWbhYtnAN2EGW2Uc9OF0WXbB5fvFFYMZi4gwOVpyvOTokqJHCzdXDWVMRrJfiX4l9qfo90lDf8bMg8eGk9zC0ZKubySupTYdRWvTVpeOmAZgMHOSW3K0pD1doILwCTV3kl+y9nYmvpXpt1Z04W11ZgAY7EFY0HxxxdVVV1cUfb1/U2/NDI4hIl/oatnoW3oLolXgqBptCLxDPdpCBveQF7+F/zpt5msABlPxG/xI9897kw5gsC5++6ZnTZrTAQy2KuA0f8nRkqZ0AYNNOUcLJYi/2M/8kqOGIuKvvXpz1e2qlnSZwZb4T/nZ7NlWT+JpM4NlVUjCncmFRqQ/1IPHLkRVFYIwEP3d7/AFTzDnkVIFAA==";
 function assetKey(v){return String(v||"").normalize("NFD").replace(/[\u0300-\u036f]/g,"").toLowerCase().replace(/[^a-z0-9]/g,"")}
 function yokaiAsset(y){
-  // Nul usa un archivo cuyo nombre empieza por guion bajo.
-  // Se resuelve explícitamente para evitar que la normalización del nombre
-  // afecte a la ruta exacta del archivo.
-  if(assetKey(y[2])==="nul"||assetKey(y[1])==="nul"){
-    return {key:"nul",src:"assets/yokai/Nul.webp"};
-  }
-  // Unifica la resolución de imágenes: algunos registros no tienen slug inglés
-  // y deben resolverse por el nombre español (igual que en el Medallium).
-  for(const candidate of [y[8],y[2],y[1]]){
+  // Rutas explícitas para los Yo-kai cuyos nombres/alias no coinciden
+  // exactamente con la clave automática del listado.
+  const fixedByNumber={
+    192:{key:"tricotom",src:"assets/yokai/Tricotom.webp"},
+    216:{key:"nul",src:"assets/yokai/Nul.webp"},
+    261:{key:"serbero",src:"assets/yokai/Sir-Bero.webp"},
+    335:{key:"melonyan",src:"assets/yokai/Melonyan.webp"},
+    374:{key:"pupilopanja",src:"assets/yokai/Pupil-Panja.webp"}
+  };
+  if(y&&fixedByNumber[y[0]])return fixedByNumber[y[0]];
+  // Unifica la resolución de imágenes: prueba slug, nombre español e inglés.
+  for(const candidate of [y?.[8],y?.[2],y?.[1]]){
     const key=assetKey(candidate);
     if(key&&EMBED_YOKAI[key])return {key,src:EMBED_YOKAI[key]};
   }
@@ -1404,7 +1407,7 @@ setInterval(tick,1000);function tick(){const n=new Date(),m=new Date(n);m.setHou
   const cl=$("#clouds");for(let i=0;i<6;i++){const c=document.createElement("div");c.className="cloud";const w=90+Math.random()*160;
     c.style.cssText=`width:${w}px;height:${w*.32}px;top:${5+Math.random()*80}%;left:-${w+40}px;animation:cloud ${50+Math.random()*60}s linear ${-Math.random()*90}s infinite`;cl.appendChild(c)}
   const fl=$("#floaters"),imgs=Y.filter(y=>y[8]).sort(()=>Math.random()-.5).slice(0,8);
-  imgs.forEach((y,i)=>{const im=new Image();im.src=EMBED_YOKAI[assetKey(y[8])]||"";im.alt="";
+  imgs.forEach((y,i)=>{const im=new Image();im.src=yokaiAsset(y).src;im.alt="";
     im.style.cssText=`--s:${50+Math.random()*70}px;--d:${40+Math.random()*50}s;--dl:${-Math.random()*60}s;top:${8+i*11}%;left:0`;fl.appendChild(im)})
 })();
 
